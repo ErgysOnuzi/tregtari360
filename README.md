@@ -24,3 +24,6 @@ Run one Node instance with persistent writable DATA_DIR (default ./data). Set PO
 
 ## Email and administrator
 Set PUBLIC_URL to the HTTPS public origin, RESEND_API_KEY and EMAIL_FROM to your verified sender. Set REQUIRE_VERIFIED_EMAIL=1 to block unverified trading. Never commit secrets. Register and verify the intended administrator account, then run `docker compose exec marketplace node server.js --grant-admin you@example.com` on the host. The grant is local-only and requires a verified email. No default admin credentials exist.
+
+## Seller edits and backups
+Sellers can edit descriptions, prices and replenish quantities; auctions cannot be changed after a bid. The checkout rejects a changed quoted price. Run `docker compose exec marketplace node server.js --backup` to create and integrity-check a timestamped SQLite backup under `/app/data/backups`. Copy backups to restricted off-host storage and test restores; automated retention is not yet configured.
