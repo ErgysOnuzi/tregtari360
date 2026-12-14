@@ -29,6 +29,7 @@ assert.equal((await req('listings/'+auction+'/bid',{amount:999},b)).status,400);
 assert.equal((await req('listings/'+auction+'/bid',{amount:1000},b)).status,200);
 assert.equal((await req('listings/'+auction+'/bid',{amount:1050},b)).status,400);
 assert.equal((await req('listings/'+auction+'/status',{status:'paused'},s)).status,409);
+const {DatabaseSync}=require('node:sqlite');const local=new DatabaseSync(path.join(dir,'market.sqlite'));local.exec('PRAGMA busy_timeout=5000');local.prepare('UPDATE listings SET ends=? WHERE id=?').run(Date.now()-1000,auction);local.close();assert.equal((await req('listings/'+auction)).data.listing.status,'sold');assert.equal((await req('listings/'+auction+'/bid',{amount:2000},b)).status,409);assert.equal((await req('dashboard',undefined,b)).data.orders.filter(o=>o.listing===auction).length,1);assert.equal((await req('dashboard',undefined,b)).data.orders.filter(o=>o.listing===auction).length,1);
 assert.equal((await req('listings/'+stock+'/favorite',{},b)).data.favorite,true);
 assert.equal((await req('favorites',undefined,b)).data.listings.length,1);
 const dash=await req('dashboard',undefined,b);assert.ok(dash.data.orders.length>=3);assert.equal(dash.data.bids.length,1);
