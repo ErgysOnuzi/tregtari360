@@ -1,0 +1,22 @@
+services:
+  marketplace:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: 0.0.0.0
+      DATA_DIR: /app/data
+      COOKIE_SECURE: "1"
+    expose:
+      - "3000"
+    volumes:
+      - marketplace_data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  marketplace_data:
