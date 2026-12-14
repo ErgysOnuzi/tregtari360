@@ -1,0 +1,37 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+test('marketplace end-to-end: auth, inventory, rentals, auctions, permissions',async t=>{
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'t360-'));const child=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,DATA_DIR:dir,PORT:'0',HOST:'127.0.0.1',COOKIE_SECURE:'0'},stdio:['ignore','pipe','pipe']});
+t.after(async()=>{child.kill();await new Promise(r=>{if(child.exitCode!==null||child.signalCode!==null)r();else child.once('exit',r)});fs.rmSync(dir,{recursive:true,force:true})});
+const port=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Server startup timeout')),10000);child.stdout.on('data',b=>{const m=String(b).match(/ready on (\d+)/);if(m){clearTimeout(timer);resolve(+m[1])}});child.once('error',reject);child.once('exit',c=>{clearTimeout(timer);reject(Error('Server exited '+c))})});
+const url='http://127.0.0.1:'+port+'/api/';
+async function req(p,body,cookie){const r=await fetch(url+p,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]}}
+const seller=await req('register',{name:'Seller',email:'seller@example.test',password:'strong-password-1'}),buyer=await req('register',{name:'Buyer',email:'buyer@example.test',password:'strong-password-2'});assert.equal(seller.status,201);assert.equal(buyer.status,201);const s=seller.cookie,b=buyer.cookie;
+const base={title:'Test listing',category:'Mobilje',city:'Prizren',description:'Test product description',price:1000,quantity:10,minimum:3};
+assert.equal((await req('listings',{...base,kind:'stock'})).status,401);
+const stock=(await req('listings',{...base,kind:'stock'},s)).data.listing.id;
+assert.equal((await req('listings/'+stock+'/buy',{quantity:2},b)).status,400);
+assert.equal((await req('listings/'+stock+'/buy',{quantity:3},s)).status,403);
+const order=(await req('listings/'+stock+'/buy',{quantity:3},b)).data.orderId;assert.ok(order);
+assert.equal((await req('listings/'+stock)).data.listing.quantity,7);
+assert.equal((await req('orders/'+order+'/status',{status:'cancelled'},b)).status,403);
+assert.equal((await req('orders/'+order+'/status',{status:'cancelled'},s)).status,200);
+assert.equal((await req('listings/'+stock)).data.listing.quantity,10);
+const sale=(await req('listings',{...base,kind:'sale',quantity:1},s)).data.listing.id;
+const races=await Promise.all([req('listings/'+sale+'/buy',{quantity:1},b),req('listings/'+sale+'/buy',{quantity:1},b)]);assert.equal(races.filter(r=>r.status===200).length,1);
+const rent=(await req('listings',{...base,kind:'rent'},s)).data.listing.id;
+const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+assert.equal((await req('listings/'+rent+'/rent',{start:day(1),end:day(4)},b)).status,200);
+assert.equal((await req('listings/'+rent+'/rent',{start:day(2),end:day(5)},b)).status,409);
+assert.equal((await req('listings/'+rent+'/rent',{start:day(4),end:day(5)},b)).status,200);
+const auction=(await req('listings',{...base,kind:'auction',ends:Date.now()+120000},s)).data.listing.id;
+assert.equal((await req('listings/'+auction+'/bid',{amount:999},b)).status,400);
+assert.equal((await req('listings/'+auction+'/bid',{amount:1000},b)).status,200);
+assert.equal((await req('listings/'+auction+'/bid',{amount:1050},b)).status,400);
+assert.equal((await req('listings/'+auction+'/status',{status:'paused'},s)).status,409);
+assert.equal((await req('listings/'+stock+'/favorite',{},b)).data.favorite,true);
+assert.equal((await req('favorites',undefined,b)).data.listings.length,1);
+const dash=await req('dashboard',undefined,b);assert.ok(dash.data.orders.length>=3);assert.equal(dash.data.bids.length,1);
+const outsider=await req('register',{name:'Other',email:'other@example.test',password:'strong-password-3'});assert.equal((await req('dashboard',undefined,outsider.cookie)).data.orders.length,0);
+assert.equal((await req('logout',{},b)).status,200);assert.equal((await req('me',undefined,b)).data.user,null);
+});

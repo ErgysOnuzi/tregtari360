@@ -1,7 +1,20 @@
-# Tregtari360
+# Tregtari360 — marketplace
 
-Responsive Albanian marketplace UI, inspired by the supplied T360 mockup. No runtime dependencies, build step or external image requests. Open `index.html` or run `python -m http.server 8000` from the project directory.
+Albanian responsive marketplace: Shitje (retail), Stok (wholesale inventory), Me qira (daily rentals), Ankand (auctions). Node 22.13+ and built-in SQLite; no third-party dependencies.
 
-Features: home/explore, promo slides, category and collection filters, search, sorting, product details, favorites, cart quantities, totals, demo checkout, local order history and profile. All catalog data, ratings, wallet and coins are illustrative. Favorites/cart/profile/orders use browser localStorage; no real authentication, backend, payment or order fulfillment. Do not enter sensitive or actual customer data in this prototype.
+## Run
+```sh
+npm run check
+npm test
+npm start
+```
+Open http://localhost:3000. Create two accounts to test seller/buyer workflows. There are no fake live listings; publish your own.
 
-Images are cropped from the generated concept mockup as demonstration assets and should be replaced with original catalog photos for production. Prices use EUR and Albanian labels. Ready for static hosting (including GitHub Pages).
+- Accounts use salted scrypt passwords and hashed, expiring HttpOnly sessions.
+- Sellers publish listings with photos, category, location, price, quantity/minimum or auction end. Seller dashboard can pause eligible listings and update order status.
+- Purchases decrement inventory in a transaction. Wholesale minimums are enforced. Rental dates use exclusive end dates and reject overlaps. Auctions validate increments and server time, settle on requests or every 15 seconds, and create winner orders.
+- Orders and bids persist in SQLite; participants can view their own order contact emails. Favorites are account-based.
+- Orders represent agreed offline transactions, not collected payments. Delivery, payment processing, identity verification, email verification/password reset, moderation/reporting, and legal terms are not implemented.
+
+## Hosting
+Run one Node instance with persistent writable DATA_DIR (default ./data). Set PORT, HOST and COOKIE_SECURE=1 behind HTTPS. Back up SQLite using its online backup tooling, not a raw copy while WAL is active. Do not expose the data directory. This app is not a static GitHub Pages/Vercel frontend; it needs a persistent Node process and disk. For multiple instances, migrate to a shared transactional database. Before public launch add verification, abuse controls, moderation, audit and privacy/legal flows, and test load, recovery and security.
