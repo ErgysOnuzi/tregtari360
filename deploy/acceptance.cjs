@@ -20,7 +20,7 @@ async function main(){
   assert(csp.includes("default-src 'self'")&&csp.includes("frame-ancestors 'none'")&&csp.includes("object-src 'none'"),'Missing restrictive CSP');
   assert((r.headers.get('x-frame-options')||'').toUpperCase()==='DENY','Missing frame protection');
   if(!local)assert(/max-age=[1-9]\d*/i.test(r.headers.get('strict-transport-security')||''),'Missing HSTS');
-  assert(/Tregtari360|T360/.test(await r.text()),'Wrong application served');
+  const html=await r.text();assert(/Tregtari360|T360/.test(html),'Wrong application served');assert(html.includes('<link rel="canonical" href="'+canonical+'/">'),'Wrong homepage canonical URL');assert(html.includes('property="og:url" content="'+canonical+'/">'),'Wrong homepage social URL');
  });
  await get('/api/health',200,async r=>{noStore(r);const b=await r.json();assert(b.ok===true&&b.database===expected,'Unhealthy or wrong database backend')});
  await get('/api/me',200,async r=>{noStore(r);const b=await r.json();assert(b.user===null,'Anonymous endpoint leaked an identity');if(!local)assert(b.requireVerified===true&&b.emailEnabled===true,'Verified email is not enabled')});
