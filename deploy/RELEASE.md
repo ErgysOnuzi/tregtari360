@@ -19,3 +19,12 @@ Before launch, configure the free-tier and paid plan limits and disclose them to
 
 ## Preflight before public startup
 After configuring the dedicated runtime database role and applying every migration, build the image and run `docker compose run --rm --no-deps marketplace npm run preflight`. This read-only check verifies essential environment settings, migrated tables, runtime privileges, TLS and a non-superuser/non-BYPASSRLS role. It does not send email or prove the public reverse proxy is working. Run it again after migrations. A failed preflight blocks release. Cancelled orders always return inventory; if the subscription limit is exhausted, previously sold listings return to paused rather than active. Restocking a sold listing requires capacity.
+
+## Isolated database recovery rehearsal
+Never restore into production. Provision a new empty standalone PostgreSQL database named t360_restore_<unique_suffix> with a restricted restore operator, private network, verified TLS and no application traffic. Configure a separate protected pg_service.conf entry and PGPASSFILE for that target. Use a trusted archive (database definitions are executable). Run:
+
+```sh
+PGSERVICE=t360_restore PGDATABASE=t360_restore_example T360_RESTORE_CONFIRM=t360_restore_example bash deploy/restore-drill.sh /secure/backups/t360-example.dump
+````
+
+The script checks target naming, explicit confirmation, TLS, target emptiness, archive readability, restores in one transaction, verifies required tables and validated foreign keys, and refuses repeat restoration into the same populated database. It never drops a database. Compare expected counts against the backup inventory and run smoke tests in a segregated environment with outbound email disabled and test secrets. CI exercises the actual restore and both refusal guards against a disposable PostgreSQL service. The production recovery exercise, encryption, off-site copy and retention still require operator setup.
