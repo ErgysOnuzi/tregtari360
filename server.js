@@ -136,6 +136,9 @@ disputes:['SELECT id,order_id,reason,status,created FROM disputes WHERE opened_b
 favorites:['SELECT listing FROM favorites WHERE user_id=? ORDER BY listing',[u.id]],
 searches:['SELECT name,filters,created FROM saved_searches WHERE user_id=? ORDER BY name',[u.id]],
 billing:['SELECT id,product,kind,title,price,days,listing,status,created,approved,expires FROM billing_requests WHERE user_id=? ORDER BY id',[u.id]],
+negotiations:["SELECT id,listing,CASE WHEN buyer=? THEN 'buyer' ELSE 'seller' END role,quantity,unit_price,version,status,created,expires,updated,order_id FROM negotiations WHERE buyer=? OR seller=? ORDER BY id",[u.id,u.id,u.id]],
+negotiation_history:['SELECT e.negotiation,e.version,e.action,e.quantity,e.unit_price,e.note,e.created FROM negotiation_events e JOIN negotiations n ON n.id=e.negotiation WHERE e.actor=? AND (n.buyer=? OR n.seller=?) ORDER BY e.negotiation,e.version',[u.id,u.id,u.id]],
+order_timeline:['SELECT e.order_id,e.seq,e.actor_role,e.action,e.created FROM order_events e JOIN orders o ON o.id=e.order_id WHERE o.buyer=? OR o.seller=? ORDER BY e.order_id,e.seq',[u.id,u.id]],
 fulfillment:["SELECT f.order_id,f.method,f.state,f.updated,CASE WHEN o.buyer=? THEN f.destination ELSE '' END destination,CASE WHEN o.buyer=? THEN f.buyer_note ELSE '' END buyer_note,CASE WHEN o.seller=? THEN f.seller_note ELSE '' END seller_note,CASE WHEN o.seller=? THEN f.carrier ELSE '' END carrier,CASE WHEN o.seller=? THEN f.tracking ELSE '' END tracking FROM order_fulfillment f JOIN orders o ON o.id=f.order_id WHERE o.buyer=? OR o.seller=? ORDER BY f.order_id",[u.id,u.id,u.id,u.id,u.id,u.id,u.id]]
 };if(!Object.hasOwn(sections,section))fail(400,'Seksion i pavlefshëm.');const [sql,args]=sections[section],rows=all(sql+' LIMIT ? OFFSET ?',...args,101,(page-1)*100);return send(res,200,{format:'t360-account-export-v1',section,page,hasMore:rows.length>100,exportedAt:new Date().toISOString(),rows:rows.slice(0,100)})}
 
