@@ -1,0 +1,58 @@
+{
+  "name": "tregtari360-desktop",
+  "productName": "Tregtari360",
+  "version": "3.0.0",
+  "description": "Tregtari360 marketplace desktop client",
+  "author": "Tregtari360",
+  "private": true,
+  "main": "main.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "electron .",
+    "local": "electron . --local",
+    "check": "node --check main.cjs && node --test policy.test.cjs",
+    "pack": "electron-builder --dir --publish never",
+    "build:win": "electron-builder --win --x64 --publish never",
+    "build:mac": "electron-builder --mac --publish never",
+    "build:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.ergys.tregtari360",
+    "productName": "Tregtari360",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "policy.cjs",
+      "offline.html",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.shopping"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Network"
+    }
+  }
+}
