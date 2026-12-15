@@ -91,6 +91,8 @@ jobs:
         run: node deploy/acceptance.cjs
       - name: Browser UI smoke test
         run: node test/browser-smoke.cjs
+      - name: Bounded catalog performance smoke test
+        run: node test/performance-smoke.cjs
       - name: Container logs on failure
         if: failure()
         run: docker logs t360-ci || true
