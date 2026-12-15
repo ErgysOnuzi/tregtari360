@@ -1,0 +1,12 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{resolveBid}=require('../db/proxy-bid.cjs');
+const base={top:{buyer:1,amount:1000},incumbentMax:2000,challenger:2,maximum:1500,step:100,starting:1000,automatic:true};
+test('first automatic bid starts at asking price',()=>assert.deepEqual(resolveBid({...base,top:null}),{buyer:2,amount:1000,changed:true}));
+test('incumbent counters up to private maximum',()=>assert.deepEqual(resolveBid(base),{buyer:1,amount:1600,changed:true}));
+test('equal maximum preserves incumbent priority',()=>assert.deepEqual(resolveBid({...base,maximum:2000}),{buyer:1,amount:2000,changed:true}));
+test('higher maximum pays only the necessary increment',()=>assert.deepEqual(resolveBid({...base,maximum:3000}),{buyer:2,amount:2100,changed:true}));
+test('maximum below full increment remains bounded',()=>assert.deepEqual(resolveBid({...base,maximum:2050}),{buyer:2,amount:2050,changed:true}));
+test('leader can raise private maximum without public price change',()=>assert.deepEqual(resolveBid({...base,challenger:1,maximum:3000}),{buyer:1,amount:1000,changed:false}));
+test('manual winning bid keeps explicit amount',()=>assert.deepEqual(resolveBid({...base,maximum:3000,automatic:false}),{buyer:2,amount:3000,changed:true}));
+test('no automatic cap means challenger can win at minimum increment',()=>assert.deepEqual(resolveBid({...base,incumbentMax:0}),{buyer:2,amount:1100,changed:true}));
+test('bounded prices across valid challenger inputs',()=>{for(let cap=1000;cap<=2400;cap+=50){for(let max=1100;max<=3000;max+=50){const r=resolveBid({...base,incumbentMax:cap,maximum:max});assert.ok(r.amount>=1100);assert.ok(r.amount<=(r.buyer===1?cap:max));assert.equal(r.buyer,max<=cap?1:2)}}});
