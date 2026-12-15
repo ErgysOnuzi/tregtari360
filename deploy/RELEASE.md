@@ -28,3 +28,6 @@ PGSERVICE=t360_restore PGDATABASE=t360_restore_example T360_RESTORE_CONFIRM=t360
 ````
 
 The script checks target naming, explicit confirmation, TLS, target emptiness, archive readability, restores in one transaction, verifies required tables and validated foreign keys, and refuses repeat restoration into the same populated database. It never drops a database. Compare expected counts against the backup inventory and run smoke tests in a segregated environment with outbound email disabled and test secrets. CI exercises the actual restore and both refusal guards against a disposable PostgreSQL service. The production recovery exercise, encryption, off-site copy and retention still require operator setup.
+
+## Public acceptance gate
+After configuring the reverse proxy and TLS, run `T360_SITE_URL=https://tregtari360.ergys.dev node deploy/acceptance.cjs` from a trusted machine. The check requires the production PostgreSQL backend, verified email configuration, appropriate HTTP security headers, anonymous access controls, protected source/database paths, valid manifest and canonical sitemap. It makes only anonymous GET requests. Passing it is not a full penetration test or evidence that email is delivered, payments are collected, or backups are restored. CI also runs it against its disposable local Docker image.
