@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       build_installers:
-        description: Build unsigned Android debug APK and Windows installers
+        description: Build Android debug APK, Windows installers and iOS simulator app
         type: boolean
         default: false
 permissions:
@@ -35,7 +35,7 @@ jobs:
       - run: npm run android:add
       - run: test -f android/app/src/main/assets/public/index.html
   android:
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers && github.event.repository.private == false
+    if: github.event.repository.private == false && ((github.event_name == 'workflow_dispatch' && inputs.build_installers) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-build]')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -65,7 +65,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   windows:
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers && github.event.repository.private == false
+    if: github.event.repository.private == false && ((github.event_name == 'workflow_dispatch' && inputs.build_installers) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-build]')))
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -85,5 +85,28 @@ jobs:
         with:
           name: Tregtari360-windows-unsigned
           path: apps/desktop/dist/*.exe
+          retention-days: 7
+          if-no-files-found: error
+  ios-simulator:
+    if: github.event.repository.private == false && ((github.event_name == 'workflow_dispatch' && inputs.build_installers) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-build]')))
+    runs-on: macos-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - run: npm run ios:add
+      - name: Compile iOS simulator application without signing
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/ios-build" CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tregtari360-ios-simulator
+          path: apps/mobile/ios-build/Build/Products/Debug-iphonesimulator/App.app
           retention-days: 7
           if-no-files-found: error
