@@ -45,3 +45,6 @@ GitHub Actions builds the production Dockerfile, launches an isolated disposable
 
 ## Advanced trading
 Rentals support daily rates plus optional seven-day and 30-day packages; the server quotes the cheapest valid combination and prevents overlapping reservations. Auctions support a private reserve and a configurable minimum increment. Below-reserve auctions end without a sale. Existing listings retain their original daily pricing and €1 increment. Hourly bookings are not implemented.
+
+## Manual billing and analytics
+Administrators configure promotion/subscription products, pricing and duration. Users request them at a confirmed quoted price, and administrators manually approve or reject with an audit note and confirmation of offline payment when applicable. Promotions extend listing visibility; plan approval records duration only (no paid feature restrictions). Commission reporting is an estimate only, not a charge or payable ledger. No automatic payments, withdrawals, real invoices or provider refunds are implemented.
