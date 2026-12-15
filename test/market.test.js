@@ -48,6 +48,8 @@ const edit={title:'Updated item',description:'Updated description',price:1200,ad
 if(!process.env.DATABASE_URL){const backup=require('node:child_process').spawnSync(process.execPath,['server.js','--backup'],{cwd:path.join(__dirname,'..'),env:{...process.env,DATA_DIR:dir,PORT:'0'},encoding:'utf8'});assert.equal(backup.status,0,backup.stderr);assert.ok(fs.readdirSync(path.join(dir,'backups')).some(x=>x.endsWith('.sqlite')));}
 const pic='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+Xf9sAAAAASUVORK5CYII=';
 const gallery=await req('listings',{...base,kind:'stock',subcategory:'Zyrë',gallery:[pic,pic]},s);assert.equal(gallery.status,201);const gid=gallery.data.listing.id;assert.equal((await req('listings/'+gid)).data.gallery.length,2);
+const compactListing=(await req('listings?category=Mobilje')).data.listings.find(x=>x.id===gid);assert.ok(compactListing);assert.equal(compactListing.image,'/listing-image/'+gid);assert.equal(compactListing.description,undefined);assert.equal((await req('listings/'+gid)).data.listing.image,pic);
+
 const filtered=await req('listings?city=Prizren&subcategory='+encodeURIComponent('Zyrë')+'&min=900&max=1100&sort=low&page=1');assert.equal(filtered.data.listings.length,1);assert.equal(filtered.data.listings[0].id,gid);
 assert.equal((await req('listings?min=-1')).status,400);assert.equal((await req('listings?page=0')).status,400);
 assert.equal((await req('admin/listings/'+gid,{action:'feature',reason:'Test promotion'},b)).status,403);assert.equal((await req('admin/listings/'+gid,{action:'feature',reason:'Test promotion'},s)).status,200);assert.ok((await req('listings/'+gid)).data.listing.featured_until>Date.now());
