@@ -13,3 +13,5 @@ Use Supabase backups according to project plan, plus encrypted off-site pg_dump 
 
 ## Operational constraints
 One Node replica for the initial launch. The compatibility adapter uses a dedicated PostgreSQL worker and synchronous calls; writes using existing transactions are serialized with a database advisory lock. Run load tests before scaling, and monitor database latency, connections and error rates. Keep existing SQLite data untouched until the new database is validated. The CI PostgreSQL service is disposable and separate from any Supabase project.
+
+Apply **all** numbered SQL files (including new trading, billing and transaction-key migrations) before starting updated code. Use owner credentials for migration only and refresh runtime grants as necessary. Follow RELEASE.md for deployment and backup/monitoring setup.

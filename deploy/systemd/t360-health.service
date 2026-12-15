@@ -1,0 +1,10 @@
+[Unit]
+Description=Tregtari360 production health check
+[Service]
+Type=oneshot
+User=t360health
+Group=t360health
+EnvironmentFile=/etc/t360/health.env
+ExecStart=/usr/bin/bash /opt/tregtari360/deploy/healthcheck.sh
+NoNewPrivileges=true
+PrivateTmp=true

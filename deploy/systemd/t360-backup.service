@@ -1,0 +1,11 @@
+[Unit]
+Description=Tregtari360 PostgreSQL backup
+[Service]
+Type=oneshot
+User=t360backup
+Group=t360backup
+UMask=0077
+EnvironmentFile=/etc/t360/backup.env
+ExecStart=/usr/bin/bash /opt/tregtari360/deploy/backup-postgres.sh
+NoNewPrivileges=true
+PrivateTmp=true

@@ -54,3 +54,6 @@ The public navigation, key catalog labels, category labels, login and selected a
 
 ## Sales reporting
 Seller and administrator reports aggregate orders by creation date, type and current status. A date range is limited to 366 days, with completed-order volume and daily bars. CSV exports contain aggregates, not customer data. Reports show order values rather than collected funds. Browser CI checks English and German selection and persistence.
+
+## Launch hardening
+Optional transaction request keys prevent duplicate purchases, rentals and bids on retries; the browser reuses its key for an uncertain request on the same form. PRODUCTION_LOCKDOWN checks essential configuration. HTTPS health checks and systemd backup/monitoring templates are included but not installed. Legal policy drafting checklist requires operator-specific review and publication before launch.

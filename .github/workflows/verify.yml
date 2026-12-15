@@ -12,6 +12,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run check
+      - run: bash -n deploy/backup-postgres.sh deploy/healthcheck.sh
       - run: npm test
   postgres:
     runs-on: ubuntu-latest
