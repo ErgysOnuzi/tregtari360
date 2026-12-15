@@ -12,7 +12,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run check
-      - run: bash -n deploy/backup-postgres.sh deploy/healthcheck.sh
+      - run: bash -n deploy/backup-postgres.sh && bash -n deploy/healthcheck.sh && bash -n deploy/restore-drill.sh
       - run: npm test
   postgres:
     runs-on: ubuntu-latest
@@ -45,6 +45,27 @@ jobs:
       - run: npm run migrate
       - run: npm run migrate
       - run: npm test
+      - name: Test isolated PostgreSQL backup and restore
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker cp deploy/restore-drill.sh "$PG_CONTAINER:/tmp/restore-drill.sh"
+          docker exec "$PG_CONTAINER" pg_dump -U t360_test -d t360_test --schema=t360_private --no-owner --no-privileges --format=custom --file=/tmp/t360-ci.dump
+          docker exec "$PG_CONTAINER" createdb -U t360_test t360_restore_ci
+          docker exec -e PGUSER=t360_test -e PGDATABASE=t360_restore_ci -e T360_RESTORE_CONFIRM=t360_restore_ci -e T360_RESTORE_LOCAL_TEST=1 "$PG_CONTAINER" bash /tmp/restore-drill.sh /tmp/t360-ci.dump
+          for table in users listings orders bids; do
+            original="$(docker exec "$PG_CONTAINER" psql -U t360_test -d t360_test -Atc "SELECT COUNT(*) FROM t360_private.$table")"
+            restored="$(docker exec "$PG_CONTAINER" psql -U t360_test -d t360_restore_ci -Atc "SELECT COUNT(*) FROM t360_private.$table")"
+            test "$original" = "$restored"
+          done
+          if docker exec -e PGUSER=t360_test -e PGDATABASE=t360_restore_ci -e T360_RESTORE_CONFIRM=t360_restore_ci -e T360_RESTORE_LOCAL_TEST=1 "$PG_CONTAINER" bash /tmp/restore-drill.sh /tmp/t360-ci.dump; then
+            echo 'ERROR: Restore should reject populated database' >&2
+            exit 1
+          fi
+          if docker exec -e PGUSER=t360_test -e PGDATABASE=t360_test -e T360_RESTORE_CONFIRM=t360_test -e T360_RESTORE_LOCAL_TEST=1 "$PG_CONTAINER" bash /tmp/restore-drill.sh /tmp/t360-ci.dump; then
+            echo 'ERROR: Restore should reject live database name' >&2
+            exit 1
+          fi
   docker-browser:
     runs-on: ubuntu-latest
     steps:
