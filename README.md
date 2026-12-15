@@ -57,3 +57,6 @@ Seller and administrator reports aggregate orders by creation date, type and cur
 
 ## Launch hardening
 Optional transaction request keys prevent duplicate purchases, rentals and bids on retries; the browser reuses its key for an uncertain request on the same form. PRODUCTION_LOCKDOWN checks essential configuration. HTTPS health checks and systemd backup/monitoring templates are included but not installed. Legal policy drafting checklist requires operator-specific review and publication before launch.
+
+## Subscription entitlements
+Administrators configure the free tier and paid plan limits for active listings and CSV rows per import. Defaults preserve existing unlimited practical access (1,000,000 active listings, 50 rows). Purchase requests snapshot the configured limits; approval after offline settlement enables those limits until expiry. The highest current limit applies, and existing active listings are not automatically removed after expiry. New publications, reactivation and import are checked server-side. No automatic payment or subscription renewal.

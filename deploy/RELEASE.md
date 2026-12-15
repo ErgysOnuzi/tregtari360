@@ -14,3 +14,5 @@ Keep prior image, commit and validated database backup before migration. Do not 
 
 ## Production guard and recurring tasks
 Set PRODUCTION_LOCKDOWN=1 before public traffic; startup refuses missing PostgreSQL/TLS/email/2FA requirements. Keep login and abuse rate limits at the reverse proxy as well as the application. Backups and health checks have example systemd units under deploy/systemd. Review paths, create dedicated unprivileged service users, protect /etc/t360/backup.env and /etc/t360/health.env, configure PGSERVICE/PGPASSFILE, BACKUP_DIR, T360_HEALTH_URL, off-site encryption/retention and alerts before installing. Timers log failures to systemd; notification delivery and restore drills are separate requirements. See POLICY_DRAFT.md; do not publish without operator review.
+
+Before launch, configure the free-tier and paid plan limits and disclose them to users. Existing active listings are grandfathered when a plan expires; new listings and CSV imports obey the current entitlement. Payments are manually confirmed; no automatic renewal or charge.
