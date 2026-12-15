@@ -33,3 +33,6 @@ See [deployment guide](deploy/SUPABASE.md). Use a dedicated Supabase project and
 
 ## Release operations
 See [release runbook](deploy/RELEASE.md). Catalog supports up to three photos, category/subcategory filters, price/city filtering, pagination, in-app notifications (polling), manually featured listings, business verification, suspension and disputes. Admin 2FA is available via local enrollment and encrypted TOTP secrets; set REQUIRE_ADMIN_2FA=1 for public deployment. Offline settlement only; no payment integration.
+
+## Catalog productivity
+Saved searches are private to each account (up to 20). Storefront links filter active listings by seller. Compare up to four same-kind listings. The CSV importer accepts up to 50 sales/wholesale rows, validates every row, previews before confirmation, and inserts the entire batch atomically. Export Excel to the supplied CSV format; direct XLSX files are not supported. Apply all numbered SQL migrations before deployment.

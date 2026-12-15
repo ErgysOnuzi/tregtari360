@@ -1,0 +1,5 @@
+BEGIN;
+SET LOCAL search_path=t360_private,pg_catalog;
+CREATE TABLE IF NOT EXISTS saved_searches(user_id BIGINT NOT NULL REFERENCES users(id),name TEXT NOT NULL,filters TEXT NOT NULL,created BIGINT NOT NULL,PRIMARY KEY(user_id,name));
+REVOKE ALL ON ALL TABLES IN SCHEMA t360_private FROM PUBLIC;
+COMMIT;
