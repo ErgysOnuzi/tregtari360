@@ -39,3 +39,6 @@ Saved searches are private to each account (up to 20). Storefront links filter a
 
 ## Public links and mobile installation
 Active, non-moderated listings have public /listing/:id URLs, server-rendered listing summaries and social metadata. Set PUBLIC_URL to the HTTPS site for canonical URLs and sitemap. Public images and sitemap exclude hidden/suspended listings. A web app manifest and service worker provide basic install/offline fallback on compatible browsers; transactions always require a network connection. Native Android/iOS binaries are not included.
+
+## Browser release gate
+GitHub Actions builds the production Dockerfile, launches an isolated disposable container and runs a Chromium browser smoke test (desktop and mobile). It covers registration, stock publication, buyer purchase, public deep links, mobile layout and saved searches. This does not replace full browser/device coverage, performance or live deployment acceptance testing.

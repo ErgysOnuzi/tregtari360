@@ -44,3 +44,28 @@ jobs:
       - run: npm run migrate
       - run: npm run migrate
       - run: npm test
+  docker-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build deployable Docker image
+        run: docker build -t t360-ci .
+      - name: Start isolated container
+        run: |
+          docker run -d --name t360-ci -e COOKIE_SECURE=0 -e PUBLIC_URL=https://example.test -p 127.0.0.1:3000:3000 t360-ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Browser UI smoke test
+        run: node test/browser-smoke.cjs
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs t360-ci || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f -v t360-ci || true
