@@ -83,6 +83,12 @@ jobs:
             sleep 1
           done
           exit 1
+      - name: Deployment acceptance checks
+        env:
+          T360_SITE_URL: http://127.0.0.1:3000
+          T360_ACCEPTANCE_LOCAL_TEST: '1'
+          T360_EXPECTED_PUBLIC_URL: https://example.test
+        run: node deploy/acceptance.cjs
       - name: Browser UI smoke test
         run: node test/browser-smoke.cjs
       - name: Container logs on failure
