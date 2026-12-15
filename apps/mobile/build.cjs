@@ -16,6 +16,7 @@ async function main(){
   js=replace(js,'async function api(path,body){','async function api(path,body){return window.T360Native.request(path,body); /* native transport: web implementation is unreachable */ ');
   js=replace(js,"?l.image:'/assets/'","?window.T360Native.image(l.image):'/assets/'");
   js=replace(js,"if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});",'// Native assets are bundled; no service worker.');
+  js=js.replaceAll('crypto.randomUUID()','window.T360Native.requestKey()');
   fs.writeFileSync(path.join(out,'app.js'),js);
   await esbuild.build({entryPoints:[path.join(__dirname,'native-transport.js')],bundle:true,platform:'browser',format:'iife',outfile:path.join(out,'native-transport.bundle.js'),minify:true});
   console.log('Bundled mobile assets. No server code, secrets or databases are included.');
