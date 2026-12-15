@@ -1,0 +1,13 @@
+# Release runbook — Tregtari360
+## Deployment gate
+- Dedicated Supabase project. Apply all numbered SQL scripts, then grant only runtime privileges in the private schema.
+- Configure DATABASE_BACKEND=postgres, DATABASE_URL, PUBLIC_URL, PG_SSL_MODE=verify-full, verified sender/RESEND_API_KEY, REQUIRE_VERIFIED_EMAIL=1, REQUIRE_ADMIN_2FA=1 and ADMIN_2FA_KEY. Protect .env. Synchronize host clock.
+- Build with docker compose build; launch with docker compose up -d. Reverse proxy preserves public Host and serves TLS. Health must return {"ok":true,"database":"postgres"}.
+- Test registration, verification, password reset, and admin 2FA on the deployed domain. Grant admin using local CLI only.
+- Test independent buyer and seller accounts on mobile and desktop: publish, search, photos, buy, wholesale minimums, rental overlap, auction increment/closure, chat, reviews, reports, favorites, disputes, moderation, logout and persistence.
+- Install compatible pg_dump/pg_restore. Configure protected PGSERVICE and PGPASSFILE and TLS for backup connection; run bash deploy/backup-postgres.sh. Copy encrypted backups to off-site storage, schedule backups and test restores into a separate database.
+- Review logs, load, security and legal requirements for actual operator, support, prohibited goods, refund/dispute handling, rental terms and auction obligations. Do not launch before approval.
+## Commercial decisions
+Supports direct buyer/seller offline settlement, free/manual admin-promoted listings and admin-reviewed disputes. Does not collect or hold money, charge commissions, sell promotions or subscriptions, calculate shipping or issue refunds. Integrate a chosen licensed provider after agreeing on commercial terms and testing webhooks/refunds. No default fee or payment account assumed.
+## Rollback
+Keep prior image, commit and validated database backup before migration. Do not drop schema or volume during rollback. Rebuild last validated version. Restore data to a separate database and validate before switching URI.

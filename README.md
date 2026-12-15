@@ -30,3 +30,6 @@ Sellers can edit descriptions, prices and replenish quantities; auctions cannot 
 
 ## PostgreSQL / Supabase
 See [deployment guide](deploy/SUPABASE.md). Use a dedicated Supabase project and private schema; the VPS application handles authentication. CI verifies both database modes. No cloud database has been provisioned by this repository.
+
+## Release operations
+See [release runbook](deploy/RELEASE.md). Catalog supports up to three photos, category/subcategory filters, price/city filtering, pagination, in-app notifications (polling), manually featured listings, business verification, suspension and disputes. Admin 2FA is available via local enrollment and encrypted TOTP secrets; set REQUIRE_ADMIN_2FA=1 for public deployment. Offline settlement only; no payment integration.
