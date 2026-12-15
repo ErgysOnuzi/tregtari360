@@ -36,3 +36,6 @@ See [release runbook](deploy/RELEASE.md). Catalog supports up to three photos, c
 
 ## Catalog productivity
 Saved searches are private to each account (up to 20). Storefront links filter active listings by seller. Compare up to four same-kind listings. The CSV importer accepts up to 50 sales/wholesale rows, validates every row, previews before confirmation, and inserts the entire batch atomically. Export Excel to the supplied CSV format; direct XLSX files are not supported. Apply all numbered SQL migrations before deployment.
+
+## Public links and mobile installation
+Active, non-moderated listings have public /listing/:id URLs, server-rendered listing summaries and social metadata. Set PUBLIC_URL to the HTTPS site for canonical URLs and sitemap. Public images and sitemap exclude hidden/suspended listings. A web app manifest and service worker provide basic install/offline fallback on compatible browsers; transactions always require a network connection. Native Android/iOS binaries are not included.

@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Tregtari360",
+  "short_name": "T360",
+  "description": "Shitje, stok, qira dhe ankande",
+  "lang": "sq",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff6500",
+  "icons": [
+    {
+      "src": "/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

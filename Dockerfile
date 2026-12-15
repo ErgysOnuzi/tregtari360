@@ -3,7 +3,7 @@ ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 DATA_DIR=/app/data COOKIE_SECURE=
 WORKDIR /app
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
-COPY --chown=node:node server.js app.js index.html style.css ./
+COPY --chown=node:node server.js app.js index.html style.css manifest.webmanifest sw.js offline.html ./
 COPY --chown=node:node db ./db
 COPY --chown=node:node supabase ./supabase
 COPY --chown=node:node assets ./assets
