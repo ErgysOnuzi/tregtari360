@@ -1,0 +1,5 @@
+BEGIN;
+SET LOCAL search_path=t360_private,pg_catalog;
+CREATE TABLE IF NOT EXISTS auction_maxima(listing BIGINT NOT NULL REFERENCES listings(id),buyer BIGINT NOT NULL REFERENCES users(id),maximum BIGINT NOT NULL CHECK(maximum BETWEEN 1 AND 100000000),updated BIGINT NOT NULL,PRIMARY KEY(listing,buyer));
+REVOKE ALL ON ALL TABLES IN SCHEMA t360_private FROM PUBLIC;
+COMMIT;
