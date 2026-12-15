@@ -23,7 +23,7 @@ async function main(){
   const html=await r.text();assert(/Tregtari360|T360/.test(html),'Wrong application served');assert(html.includes('<link rel="canonical" href="'+canonical+'/">'),'Wrong homepage canonical URL');assert(html.includes('property="og:url" content="'+canonical+'/">'),'Wrong homepage social URL');
  });
  await get('/api/health',200,async r=>{noStore(r);const b=await r.json();assert(b.ok===true&&b.database===expected,'Unhealthy or wrong database backend')});
- await get('/api/me',200,async r=>{noStore(r);const b=await r.json();assert(b.user===null,'Anonymous endpoint leaked an identity');if(!local)assert(b.requireVerified===true&&b.emailEnabled===true,'Verified email is not enabled')});
+ await get('/api/me',200,async r=>{noStore(r);const b=await r.json();assert(b.user===null,'Anonymous endpoint leaked an identity');if(!local)assert(b.requireVerified===true&&b.emailEnabled===true&&b.bankTransferOnly===true,'Verified email or bank-transfer-only mode is not enabled')});
  for(const p of ['/api/admin','/api/dashboard','/api/threads','/api/notifications'])await get(p,[401,403],noStore);
  for(const p of ['/.env','/server.js','/data/market.sqlite','/package.json','/db/postgres.cjs','/deploy/RELEASE.md'])await get(p,[403,404]);
  await get('/manifest.webmanifest',200,async r=>{const b=await r.json();assert(b.name&&b.start_url,'Invalid application manifest')});
