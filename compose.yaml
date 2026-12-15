@@ -9,11 +9,16 @@ services:
       PORT: "3000"
       HOST: 0.0.0.0
       DATA_DIR: /app/data
+      DATABASE_BACKEND: ${DATABASE_BACKEND:-sqlite}
+      DATABASE_URL: ${DATABASE_URL:-}
+      PG_SSL_MODE: ${PG_SSL_MODE:-verify-full}
+      PG_SSL_CA_FILE: ${PG_SSL_CA_FILE:-}
       COOKIE_SECURE: "1"
       PUBLIC_URL: ${PUBLIC_URL:-https://tregtari360.ergys.dev}
       REQUIRE_VERIFIED_EMAIL: ${REQUIRE_VERIFIED_EMAIL:-0}
       EMAIL_FROM: ${EMAIL_FROM:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+    init: true
     expose:
       - "3000"
     volumes:

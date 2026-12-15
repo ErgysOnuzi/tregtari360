@@ -3,12 +3,44 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  test:
+  sqlite:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci
       - run: npm run check
+      - run: npm test
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: t360_test
+          POSTGRES_PASSWORD: t360_test_only
+          POSTGRES_DB: t360_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U t360_test -d t360_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://t360_test:t360_test_only@127.0.0.1:5432/t360_test
+      DATABASE_BACKEND: postgres
+      PG_SSL_MODE: disable
+      T360_TEST_POSTGRES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run check
+      - run: npm run migrate
+      - run: npm run migrate
       - run: npm test

@@ -1,6 +1,6 @@
 # Tregtari360 — marketplace
 
-Albanian responsive marketplace: Shitje (retail), Stok (wholesale inventory), Me qira (daily rentals), Ankand (auctions). Node 22.13+ and built-in SQLite; no third-party dependencies.
+Albanian responsive marketplace: Shitje (retail), Stok (wholesale inventory), Me qira (daily rentals), Ankand (auctions). Node 22.13+, SQLite for local use and PostgreSQL (including Supabase) for VPS deployment. Run npm ci before starting.
 
 ## Run
 ```sh
@@ -27,3 +27,6 @@ Set PUBLIC_URL to the HTTPS public origin, RESEND_API_KEY and EMAIL_FROM to your
 
 ## Seller edits and backups
 Sellers can edit descriptions, prices and replenish quantities; auctions cannot be changed after a bid. The checkout rejects a changed quoted price. Run `docker compose exec marketplace node server.js --backup` to create and integrity-check a timestamped SQLite backup under `/app/data/backups`. Copy backups to restricted off-host storage and test restores; automated retention is not yet configured.
+
+## PostgreSQL / Supabase
+See [deployment guide](deploy/SUPABASE.md). Use a dedicated Supabase project and private schema; the VPS application handles authentication. CI verifies both database modes. No cloud database has been provisioned by this repository.

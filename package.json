@@ -1,6 +1,6 @@
 {
   "name": "tregtari360",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -8,6 +8,10 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test/market.test.js",
-    "check": "node --check server.js && node --check app.js"
+    "check": "node --check server.js && node --check app.js && node --check db/postgres.cjs && node --check db/postgres-worker.cjs && node --check db/migrate.cjs",
+    "migrate": "node db/migrate.cjs"
+  },
+  "dependencies": {
+    "postgres": "3.4.7"
   }
 }

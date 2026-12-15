@@ -3,6 +3,8 @@
 Intended URL: https://tregtari360.ergys.dev (not yet deployed).
 
 ## Coolify
+For PostgreSQL/Supabase, first follow [SUPABASE.md](SUPABASE.md).
+
 1. Add a new application from the GitHub repository ErgysOnuzi/tregtari360, branch main, using Docker Compose and /compose.yaml.
 2. Assign https://tregtari360.ergys.dev to the marketplace service, internal port 3000. Do not publish port 3000 directly to the internet.
 3. Keep the marketplace_data volume persistent across redeployments. Do not remove the volume on updates.
@@ -15,4 +17,4 @@ Run docker compose up -d --build from the repository. The container exposes port
 ## Backups
 Use SQLite's online backup mechanism, store backups outside the container and test restoring them. Do not copy a live WAL database file in isolation. Configure monitoring and off-host backup retention before launch.
 
-No payment processor, moderation, verified email, password recovery or public-launch compliance controls are provided yet.
+Moderation is implemented. Email verification and password recovery require email provider configuration. Payment processing and public-launch compliance need separate setup.

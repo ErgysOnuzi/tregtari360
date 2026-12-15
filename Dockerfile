@@ -1,7 +1,11 @@
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 DATA_DIR=/app/data COOKIE_SECURE=1
 WORKDIR /app
-COPY --chown=node:node package.json server.js app.js index.html style.css ./
+COPY --chown=node:node package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY --chown=node:node server.js app.js index.html style.css ./
+COPY --chown=node:node db ./db
+COPY --chown=node:node supabase ./supabase
 COPY --chown=node:node assets ./assets
 RUN mkdir -p /app/data && chown node:node /app/data && chmod 700 /app/data
 USER node
