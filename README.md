@@ -51,3 +51,6 @@ Administrators configure promotion/subscription products, pricing and duration. 
 
 ## Language selection
 The public navigation, key catalog labels, category labels, login and selected account actions support Albanian, English and German, with the selection saved on the device. Untranslated workflows, messages and user-generated content retain Albanian/original text. Full translations and localization QA remain necessary.
+
+## Sales reporting
+Seller and administrator reports aggregate orders by creation date, type and current status. A date range is limited to 366 days, with completed-order volume and daily bars. CSV exports contain aggregates, not customer data. Reports show order values rather than collected funds. Browser CI checks English and German selection and persistence.
