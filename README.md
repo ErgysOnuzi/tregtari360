@@ -48,3 +48,6 @@ Rentals support daily rates plus optional seven-day and 30-day packages; the ser
 
 ## Manual billing and analytics
 Administrators configure promotion/subscription products, pricing and duration. Users request them at a confirmed quoted price, and administrators manually approve or reject with an audit note and confirmation of offline payment when applicable. Promotions extend listing visibility; plan approval records duration only (no paid feature restrictions). Commission reporting is an estimate only, not a charge or payable ledger. No automatic payments, withdrawals, real invoices or provider refunds are implemented.
+
+## Language selection
+The public navigation, key catalog labels, category labels, login and selected account actions support Albanian, English and German, with the selection saved on the device. Untranslated workflows, messages and user-generated content retain Albanian/original text. Full translations and localization QA remain necessary.
