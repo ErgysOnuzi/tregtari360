@@ -42,3 +42,6 @@ Active, non-moderated listings have public /listing/:id URLs, server-rendered li
 
 ## Browser release gate
 GitHub Actions builds the production Dockerfile, launches an isolated disposable container and runs a Chromium browser smoke test (desktop and mobile). It covers registration, stock publication, buyer purchase, public deep links, mobile layout and saved searches. This does not replace full browser/device coverage, performance or live deployment acceptance testing.
+
+## Advanced trading
+Rentals support daily rates plus optional seven-day and 30-day packages; the server quotes the cheapest valid combination and prevents overlapping reservations. Auctions support a private reserve and a configurable minimum increment. Below-reserve auctions end without a sale. Existing listings retain their original daily pricing and €1 increment. Hourly bookings are not implemented.
