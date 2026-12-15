@@ -7,8 +7,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/market.test.js test/proxy-bid.test.cjs",
-    "check": "node --check server.js && node --check app.js && node --check db/postgres.cjs && node --check db/postgres-worker.cjs && node --check db/migrate.cjs && node --check db/totp.cjs && node --check db/preflight.cjs",
+    "test": "node --test test/market.test.js test/proxy-bid.test.cjs apps/desktop/policy.test.cjs apps/mobile/transport-policy.test.mjs",
+    "check": "node --check server.js && node --check app.js && node --check db/postgres.cjs && node --check db/postgres-worker.cjs && node --check db/migrate.cjs && node --check db/totp.cjs && node --check db/preflight.cjs && node --check apps/desktop/main.cjs && node --check apps/mobile/build.cjs",
     "migrate": "node db/migrate.cjs",
     "preflight": "node db/preflight.cjs"
   },
