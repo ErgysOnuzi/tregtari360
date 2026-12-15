@@ -9,7 +9,7 @@ const local=['localhost','127.0.0.1','postgres'].includes(url.hostname);
 const ssl=process.env.PG_SSL_MODE==='disable'&&local?false:{rejectUnauthorized:true,...(process.env.PG_SSL_CA_FILE?{ca:fs.readFileSync(process.env.PG_SSL_CA_FILE,'utf8')}:{})};
 const sql=postgres(url.toString(),{max:1,prepare:false,ssl,connect_timeout:10,idle_timeout:0,max_lifetime:null,types:{bigint:{to:20,from:[20],serialize:String,parse:numeric}},connection:{search_path:'t360_private,pg_catalog',statement_timeout:15000,lock_timeout:10000}});
 let conn,transaction=false,broken=false;
-const identity=new Set(['users','listings','orders','bids','threads','messages','reports','audit']);
+const identity=new Set(['users','listings','orders','bids','threads','messages','reports','audit','negotiations']);
 function translate(text,mode){let n=0;let q=text.replace(/\?/g,()=>'$'+(++n));if(/^INSERT OR IGNORE INTO /i.test(q))q=q.replace(/^INSERT OR IGNORE INTO /i,'INSERT INTO ')+' ON CONFLICT DO NOTHING';const m=q.match(/^INSERT INTO ([a-z_]+)\s*\(/i);if(mode==='run'&&m&&identity.has(m[1]))q+=' RETURNING id';return q}
 async function handle({mode,text,args}){if(broken)throw Error('Database connection lost; restart required');if(!conn){conn=await sql.reserve();await conn.unsafe('SELECT 1 FROM t360_private.users LIMIT 1')}
 if(mode==='close'){if(transaction)await conn.unsafe('ROLLBACK');conn.release();await sql.end({timeout:2});return null}
