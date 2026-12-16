@@ -28,11 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --no-audit --no-fund
-      - run: npm run build
-      - run: node --check www/app.js && node --check www/native-transport.bundle.js
-      - run: node --test transport-policy.test.mjs
-      - run: npm run android:add
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npx cap sync android
       - run: test -f android/app/src/main/assets/public/index.html
   android:
     if: github.event.repository.private == false && ((github.event_name == 'workflow_dispatch' && inputs.build_installers) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-build]')))
@@ -50,8 +48,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: npm install --no-audit --no-fund
-      - run: npm run android:add
+      - run: npm ci --no-audit --no-fund
+      - run: npm run android:sync
       - name: Install required Android SDK
         run: |
           SDK="$(sed -nE 's/^[[:space:]]*compileSdkVersion[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/variables.gradle | head -1)"
@@ -99,8 +97,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --no-audit --no-fund
-      - run: npm run ios:add
+      - run: npm ci --no-audit --no-fund
+      - run: npm run ios:sync
       - name: Compile iOS simulator application without signing
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/ios-build" CODE_SIGNING_ALLOWED=NO build
