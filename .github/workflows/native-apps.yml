@@ -24,8 +24,8 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
@@ -40,11 +40,11 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -54,9 +54,24 @@ jobs:
         run: |
           SDK="$(sed -nE 's/^[[:space:]]*compileSdkVersion[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/variables.gradle | head -1)"
           test -n "$SDK"
-          sdkmanager "platforms;android-$SDK"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          SDKROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          if [ -z "$SDKMANAGER" ]; then
+            for root in "$SDKROOT" /usr/local/lib/android/sdk /opt/android-sdk; do
+              for relative in cmdline-tools/latest/bin/sdkmanager cmdline-tools/bin/sdkmanager tools/bin/sdkmanager; do
+                if [ -x "$root/$relative" ]; then
+                  SDKMANAGER="$root/$relative"
+                  SDKROOT="$root"
+                  break 2
+                fi
+              done
+            done
+          fi
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDKROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDKROOT" "platforms;android-$SDK"
       - run: bash android/gradlew -p android assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Tregtari360-android-debug
           path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
@@ -72,14 +87,14 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: npm.cmd install --no-audit --no-fund
       - run: npm.cmd run check
       - run: npm.cmd run build:win
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Tregtari360-windows-unsigned
           path: apps/desktop/dist/*.exe
@@ -93,8 +108,8 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
@@ -102,7 +117,7 @@ jobs:
       - name: Compile iOS simulator application without signing
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/ios-build" CODE_SIGNING_ALLOWED=NO build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Tregtari360-ios-simulator
           path: apps/mobile/ios-build/Build/Products/Debug-iphonesimulator/App.app
