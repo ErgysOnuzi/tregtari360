@@ -6,7 +6,7 @@ check(process.env.DATABASE_BACKEND==='postgres'&&process.env.DATABASE_URL,'Selec
 check(process.env.PG_SSL_MODE!=='disable','TLS verification is required');
 const url=new URL(process.env.PUBLIC_URL||'');check(url.protocol==='https:'&&!url.username&&!url.password&&url.pathname==='/'&&!url.search&&!url.hash,'PUBLIC_URL must be an HTTPS origin');
 check(process.env.COOKIE_SECURE==='1'&&process.env.REQUIRE_VERIFIED_EMAIL==='1'&&process.env.REQUIRE_ADMIN_2FA==='1'&&process.env.PRODUCTION_LOCKDOWN==='1','Enable secure cookies, email verification, administrator 2FA and production lockdown');
-check(process.env.RESEND_API_KEY&&process.env.EMAIL_FROM,'Configure email credentials');
+check((process.env.RESEND_API_KEY||(process.env.SMTP_HOST&&process.env.SMTP_PORT&&process.env.SMTP_USER&&process.env.SMTP_PASS))&&process.env.EMAIL_FROM,'Configure Resend or per-site SMTP email credentials');
 check(process.env.BANK_TRANSFER_ONLY==='1','Enable direct bank-transfer-only operation');
 require('./totp.cjs').key(process.env.ADMIN_2FA_KEY||'');
 const tables=new Set();for(const file of fs.readdirSync(path.join(__dirname,'..','supabase')).filter(x=>/^\d+_.*\.sql$/.test(x))){const sql=fs.readFileSync(path.join(__dirname,'..','supabase',file),'utf8');for(const m of sql.matchAll(/CREATE TABLE IF NOT EXISTS ([a-z_]+)/gi))tables.add(m[1]);}
