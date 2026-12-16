@@ -1,7 +1,7 @@
 # Release runbook — Tregtari360
 ## Deployment gate
 - Dedicated Supabase project. Apply all numbered SQL scripts, then grant only runtime privileges in the private schema.
-- Configure DATABASE_BACKEND=postgres, DATABASE_URL, PUBLIC_URL, PG_SSL_MODE=verify-full, verified sender/RESEND_API_KEY, REQUIRE_VERIFIED_EMAIL=1, REQUIRE_ADMIN_2FA=1 and ADMIN_2FA_KEY. Protect .env. Synchronize host clock.
+- Configure DATABASE_BACKEND=postgres, DATABASE_URL, PUBLIC_URL, PG_SSL_MODE=verify-full, self-hosted SMTP sender credentials, REQUIRE_VERIFIED_EMAIL=1, REQUIRE_ADMIN_2FA=1 and ADMIN_2FA_KEY. Protect .env. Synchronize host clock.
 - Build with docker compose build; launch with docker compose up -d. Reverse proxy preserves public Host and serves TLS. Health must return {"ok":true,"database":"postgres"}.
 - Test registration, verification, password reset, and admin 2FA on the deployed domain. Grant admin using local CLI only.
 - Test independent buyer and seller accounts on mobile and desktop: publish, search, photos, buy, wholesale minimums, rental overlap, auction increment/closure, chat, reviews, reports, favorites, disputes, moderation, logout and persistence.
