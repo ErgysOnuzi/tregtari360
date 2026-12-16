@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 async function main(){
  const base=new URL(process.env.T360_SITE_URL||'');
  const local=process.env.T360_ACCEPTANCE_LOCAL_TEST==='1';
+ const stagingNoMail=process.env.T360_ACCEPTANCE_STAGING_NO_MAIL==='1';
  assert(base.pathname==='/'&&!base.search&&!base.hash&&!base.username&&!base.password,'Set an origin without credentials or path');
  assert(local?base.protocol==='http:'&&['localhost','127.0.0.1'].includes(base.hostname):base.protocol==='https:','HTTPS required outside loopback CI');
  const expected=local?'sqlite':'postgres',canonical=local?new URL(process.env.T360_EXPECTED_PUBLIC_URL||'https://example.test').origin:base.origin;
@@ -23,13 +24,13 @@ async function main(){
   const html=await r.text();assert(/Tregtari360|T360/.test(html),'Wrong application served');assert(html.includes('<link rel="canonical" href="'+canonical+'/">'),'Wrong homepage canonical URL');assert(html.includes('property="og:url" content="'+canonical+'/">'),'Wrong homepage social URL');
  });
  await get('/api/health',200,async r=>{noStore(r);const b=await r.json();assert(b.ok===true&&b.database===expected,'Unhealthy or wrong database backend')});
- await get('/api/me',200,async r=>{noStore(r);const b=await r.json();assert(b.user===null,'Anonymous endpoint leaked an identity');if(!local)assert(b.requireVerified===true&&b.emailEnabled===true&&b.bankTransferOnly===true,'Verified email or bank-transfer-only mode is not enabled')});
+ await get('/api/me',200,async r=>{noStore(r);const b=await r.json();assert(b.user===null,'Anonymous endpoint leaked an identity');if(!local){if(stagingNoMail)assert(b.requireVerified===false&&b.emailEnabled===false&&b.bankTransferOnly===true,'Staging no-mail mode does not match the deployed configuration');else assert(b.requireVerified===true&&b.emailEnabled===true&&b.bankTransferOnly===true,'Verified email or bank-transfer-only mode is not enabled')}});
  for(const p of ['/api/admin','/api/dashboard','/api/threads','/api/notifications'])await get(p,[401,403],noStore);
  for(const p of ['/.env','/server.js','/data/market.sqlite','/package.json','/db/postgres.cjs','/deploy/RELEASE.md'])await get(p,[403,404]);
  await get('/manifest.webmanifest',200,async r=>{const b=await r.json();assert(b.name&&b.start_url,'Invalid application manifest')});
  await get('/sw.js',200,r=>assert(/javascript/i.test(r.headers.get('content-type')||''),'Invalid worker content type'));
  await get('/robots.txt',200,async r=>assert((await r.text()).includes('Sitemap: '+canonical+'/sitemap.xml'),'Wrong public sitemap origin'));
  await get('/sitemap.xml',200,async r=>assert((await r.text()).includes('<loc>'+canonical+'/</loc>'),'Wrong canonical origin'));
- console.log('PASS '+count+' checks. Email delivery, authenticated trading, restoration and proxy rate limits require separate tests.');
+ console.log('PASS '+count+' checks. '+(stagingNoMail?'Staging no-mail mode verified; email delivery and production launch gates are still disabled. ':'')+'Email delivery, authenticated trading, restoration and proxy rate limits require separate tests.');
 }
 main().catch(e=>{console.error('Deployment acceptance failed: '+(e instanceof TypeError?'Network or configuration error':e.message));process.exitCode=1});

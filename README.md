@@ -1,6 +1,6 @@
 # Tregtari360 — marketplace
 
-Albanian responsive marketplace: Shitje (retail), Stok (wholesale inventory), Me qira (daily rentals), Ankand (auctions). Node 22.13+, SQLite for local use and PostgreSQL (including Supabase) for VPS deployment. Run npm ci before starting.
+Albanian responsive marketplace: Shitje (retail), Stok (wholesale inventory), Me qira (daily rentals), Ankand (auctions). Node 22.13+, SQLite for local development and PostgreSQL (including self-hosted Supabase) for production deployment. Run npm ci before starting.
 
 ## Run
 ```sh
@@ -14,22 +14,22 @@ Open http://localhost:3000. Create two accounts to test seller/buyer workflows. 
 - Sellers publish listings with photos, category, location, price, quantity/minimum or auction end. Seller dashboard can pause eligible listings and update order status.
 - Purchases decrement inventory in a transaction. Wholesale minimums are enforced, with a final remainder exception to prevent stranded stock. Rental dates use exclusive end dates and reject overlaps. Auctions validate increments and server time, settle on requests or every 15 seconds, and create winner orders.
 - Orders and bids persist in the selected SQLite or PostgreSQL backend; participants can view their own order contact emails. Favorites are account-based.
-- Orders represent agreed offline transactions, not collected payments. Automated carrier integration, payment processing, identity verification and approved legal terms are not implemented. Manual delivery and pickup coordination is supported. Private listing conversations, seller profiles, completed-order reviews, reporting, moderation and audit logs are implemented. Email verification and password reset require a configured email provider.
+- Orders represent agreed offline transactions, not collected payments. Automated carrier integration, payment processing, identity verification and approved legal terms are not implemented. Manual delivery and pickup coordination is supported. Private listing conversations, seller profiles, completed-order reviews, reporting, moderation and audit logs are implemented. Email verification and password reset require a working self-hosted SMTP service.
 
 ## Verification
 The integration suite uses a temporary database and independent accounts. It checks stock races, permissions, rentals, minimum bids and idempotent settlement. GitHub Actions runs it on pushes.
 
 ## Hosting
-Run one Node instance with persistent writable DATA_DIR (default ./data). Set PORT, HOST and COOKIE_SECURE=1 behind HTTPS. Back up SQLite using its online backup tooling, not a raw copy while WAL is active. Do not expose the data directory. This app is not a static GitHub Pages/Vercel frontend; it needs a persistent Node process and disk. For multiple instances, migrate to a shared transactional database. Before public launch configure verified email, HTTPS, backup/restore, privacy/legal flows, payment arrangements and test load and security.
+Run one Node instance with persistent writable DATA_DIR (default ./data). Production uses PostgreSQL; set PORT, HOST, DATABASE_BACKEND=postgres and COOKIE_SECURE=1 behind HTTPS. Do not expose the data directory or database directly to the internet. This app is not a static GitHub Pages/Vercel frontend; it needs a persistent Node process and database. Run load tests before considering multiple replicas. Before public launch configure verified email, HTTPS, backup/restore, privacy/legal flows, payment arrangements and test load and security.
 
 ## Email and administrator
-Set PUBLIC_URL to the HTTPS public origin and EMAIL_FROM to your verified sender. Configure self-hosted SMTP submission (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`; set `SMTP_IGNORE_TLS=1` only on a private internal network). Set REQUIRE_VERIFIED_EMAIL=1 to block unverified trading. Never commit secrets. Register and verify the intended administrator account, then run `docker compose exec marketplace node server.js --grant-admin you@example.com` on the host. The grant is local-only and requires a verified email. No default admin credentials exist.
+Set PUBLIC_URL to the HTTPS public origin and EMAIL_FROM to the sender served by your self-hosted mail system. Tregtari360 supports self-hosted SMTP only; no external email SaaS transport is included. Configure SMTP submission (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`). STARTTLS is required by default; set `SMTP_IGNORE_TLS=1` only for an explicitly trusted private network. Set REQUIRE_VERIFIED_EMAIL=1 to block unverified trading. Never commit secrets. Register and verify the intended administrator account, then run `docker compose exec marketplace node server.js --grant-admin you@example.com` on the host. The grant is local-only and requires a verified email. No default admin credentials exist. See [self-hosted mail readiness](deploy/MAIL.md) for DNS, sender-domain and rollout requirements.
 
 ## Seller edits and backups
-Sellers can edit descriptions, prices and replenish quantities; auctions cannot be changed after a bid. The checkout rejects a changed quoted price. Run `docker compose exec marketplace node server.js --backup` to create and integrity-check a timestamped SQLite backup under `/app/data/backups`. Copy backups to restricted off-host storage and test restores; automated retention is not yet configured.
+Sellers can edit descriptions, prices and replenish quantities; auctions cannot be changed after a bid. The checkout rejects a changed quoted price. For SQLite development instances, run `docker compose exec marketplace node server.js --backup` to create and integrity-check a timestamped backup under `/app/data/backups`. PostgreSQL deployments use `pg_dump --format=custom` and the protected backup scripts described in the release runbook. Copy backups to restricted off-host storage and test restores.
 
 ## PostgreSQL / Supabase
-See [deployment guide](deploy/SUPABASE.md). Use a dedicated Supabase project and private schema; the VPS application handles authentication. CI verifies both database modes. No cloud database has been provisioned by this repository.
+See [deployment guide](deploy/SUPABASE.md). Use a dedicated PostgreSQL database and private schema in a dedicated Supabase project or self-hosted Supabase instance; the application handles authentication. CI verifies both database modes.
 
 ## Release operations
 See [release runbook](deploy/RELEASE.md). Catalog supports up to three photos, category/subcategory filters, price/city filtering, pagination, in-app notifications (polling), manually featured listings, business verification, suspension and disputes. Admin 2FA is available via local enrollment and encrypted TOTP secrets; set REQUIRE_ADMIN_2FA=1 for public deployment. Offline settlement only; no payment integration.
