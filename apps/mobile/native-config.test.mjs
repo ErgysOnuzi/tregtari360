@@ -43,7 +43,10 @@ test('Android project blocks cleartext/backups and requests no unnecessary permi
   assert.match(manifest, /android.permission.INTERNET/);
   assert.doesNotMatch(manifest, /CAMERA|RECORD_AUDIO|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE/);
   const build = read('android/app/build.gradle');
-  assert.match(read('android/variables.gradle'), /targetSdkVersion\s*=\s*3[6-9]/);
+  const variables = read('android/variables.gradle');
+  assert.match(variables, /compileSdkVersion\s*=\s*36/);
+  assert.match(variables, /targetSdkVersion\s*=\s*36/);
+  assert.match(variables, /androidxCoreVersion\s*=\s*'1\.18\.0'/);
   assert.match(build, /versionName "3\.0\.0"/);
   assert.match(build, /T360_ANDROID_KEYSTORE_PATH/);
 });

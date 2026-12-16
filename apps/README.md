@@ -5,7 +5,7 @@ The web application, Capacitor mobile applications and Electron desktop client u
 ## Requirements
 
 - Node.js 24 LTS and Git.
-- Android Studio with the SDK required by Capacitor 9.2, plus JDK 21. The generated project compiles and targets API 37, above the Google Play API 36 requirement in force.
+- Android Studio with API 36 and JDK 21. The project compiles and targets API 36, matching the stable Google Play requirement. AndroidX Core is pinned to 1.18.0 because 1.19+ requires the Android 17 preview SDK (API 37), which is not yet a stable store target.
 - A Mac with current Xcode and command-line tools for iOS archives.
 - Apple Developer Program and Google Play Console accounts for store distribution.
 
